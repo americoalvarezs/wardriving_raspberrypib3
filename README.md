@@ -365,20 +365,43 @@ guardando los arcfhivos *.kismet en db_sensores/  de manera automatica ordenando
 
 
 
+## PARTE 2: Sistema de Telemetría y Adquisición de Datos (Arduino + Arduino Training Shield V2 + Raspberry Pi 3 B+)
 
+Implementación de una plataforma de adquisición de datos mediante **Arduino Uno** y el **Arduino Training Shield V2**, conectados a una **Raspberry Pi 3 B+**. El sistema permite recopilar información procedente de diferentes sensores, transmitirla mediante comunicación serial hacia la Raspberry Pi y almacenar los registros de forma estructurada en una base de datos **SQLite**.
 
-## PARTE 2 — Sistema de Telemetria y Adquisicion de Datos (Arduino + Raspberry Pi)
+Arduino Uno funciona como el nodo de adquisición de datos, encargándose de leer los sensores conectados al Training Shield V2, procesar las lecturas y transmitirlas a la Raspberry Pi. Por su parte, la Raspberry Pi actúa como servidor de recepción, procesamiento y almacenamiento, centralizando la información obtenida en una base de datos local.
 
+---
 
+# Arquitectura del Sistema de Recolección de Datos
 
-
-
-# PARTE 2: Captura de sensores "Arduino" + "Arduino Training Shield V2" + "Raspberry pi b3+" Implementación de una plataforma portátil que realiza la captura de varios sensore(presentes en el arduino train shield v2) utilizando **Arduino Uno** como concentrador de datos y al cual estan conectados los sensores y luego este arduino, envia los datos al raspberry pi quien conectra todos los datos recibidos en una sola base de datos sqlite. --- # Arquitectura del sistema de recoleccion de datos de sensores
-text
-Raspberry Pi 3 B+
-      │
-      ├── Arduino uno conectado con el Arduino Training Shield V2
-      │          │
-      │          └── Sensor de temperatura LM35, Sensor de luz / LDR A1, Sensor digital de humedad y temperatura DHT11 D4, Sensor IR de 38 kHz D6
-      │
---- # Material Utilizado | Componente | Modelo | | ------------ | --------------------------------- | | Raspberry Pi | Raspberry Pi 3 B+ | | Arduino uno | Arduino uno | | sensores varios | Arduino Training Shield V2 | | Comunicacion | seria rs232 | <p align="center"> <img src="imagenes/arduino_uno.PNG" width="600"><br> <img src="imagenes/training_shield1.PNG" width="600"><br> <img src="imagenes/training_shield2.PNG" width="600"><br> </p> --- # Software Utilizado * Raspberry Pi OS Lite (64 bits) * Debian Trixie * sqlite * python --- # preparacion de SO - instalando arduino Actualizar el sistema sudo apt update sudo apt full-upgrade -y 2. Instalar dependencias sudo apt install -y curl git unzip 3. Instalar Arduino CLI Descarga e instala la versión oficial: curl -fsSL https://raw.githubusercontent.com/arduino/arduino-cli/master/install.sh | sh Mover el ejecutable: sudo mv bin/arduino-cli /usr/local/bin/ Verificar: arduino-cli version arduino-cli config init Deberías obtener algo similar a: Config file written to: /home/americo/.arduino15/arduino-cli.yaml Luego verifica: ls -l ~/.arduino15/ cat ~/.arduino15/arduino-cli.yaml Después actualiza el índice de placas: arduino-cli core update-index instalar placas de arduino arduino-cli core install arduino:avr Ver qué placas tienes instaladas arduino-cli core list Conectar Arduino y verificar puerto: arduino-cli board list sudo apt update sudo apt install python3-pip -y pip3 --version sudo apt update sudo apt install python3-serial -y VERIFICAR python3 -c "import serial; print(serial.__version__)" Verificar que Arduino aparece Ejecuta: ls /dev/tty* --- # Programar arduino desde el raspberry estructura de archivos /home/americo/arduino/ ├── sensores/ │ └── sensores.ino │ └── cargar_arduino.sh cuando se ejecute el script cargar arduino.sh de manera automatica verificara las carpetas que estan dentro de /home/americo/arduino/ y cada una de estas carpetas tendra dentro el archivo ino que es llamado igual que el nombre de la carpeta
+```text
+                   Arduino Training Shield V2
+                  ┌──────────────────────────┐
+                  │                          │
+                  │  LM35 (Temperatura)      │
+                  │  LDR (Luz - A1)          │
+                  │  DHT11 (D4)              │
+                  │  IR 38 kHz (D6)          │
+                  │                          │
+                  └────────────┬─────────────┘
+                               │
+                               ▼
+                         Arduino Uno
+                   Lectura y procesamiento
+                         de sensores
+                               │
+                               │ Comunicación serial
+                               │ USB / UART
+                               ▼
+                      Raspberry Pi 3 B+
+                               │
+                               ▼
+                     Programa de recepción
+                           Python
+                               │
+                               ▼
+                     Base de datos SQLite
+                               │
+                               ▼
+                  Registro centralizado de datos
